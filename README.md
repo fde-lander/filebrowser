@@ -4,7 +4,7 @@
 
   <h3>FileBrowser Quantum（FDE 自訂增強版）</h3>
   基於 FileBrowser Quantum v1.4.0-stable<br/>
-  最新穩定版：v1.4.0.5-fde-hotfix<br/><br/>
+  最新穩定版：v1.4.1.2-fde<br/><br/>
 </div>
 
 ## FDE FORK 說明
@@ -19,7 +19,7 @@
 
 本 Fork 不向上游提交 PR，所有改動僅供自用。改動以最小侵入方式實現，保持與上游代碼結構相容。
 
-**基準版本**：v1.4.0.5-fde-hotfix — 本 Fork 目前唯一採用並建議使用的版本。
+**基準版本**：v1.4.1.2-fde — 本 Fork 目前最新建議使用的版本（基於 v1.4.0.5-fde-hotfix 穩定基線開發）。
 
 ---
 
@@ -43,8 +43,9 @@
 
 ## 歷史版本說明（日期倒序）
 
+• **2027-01-01** — **v1.4.1.2-fde** — 圖片檢視器鍵盤平滑切換（A/D 鍵 + 左右方向鍵複用點擊漸變路徑，附兩個獨立預設開啟設定）— **採用（最新穩定版）**
 • **2026-09-30** — **v1.5.6.1-fde** — 已作廢（升級失敗，Fork 核心功能全部丟失）
-• **2026-07-16** — **v1.4.0.5-fde-hotfix** — 移動端壓縮預覽佈局修正（Bug I）；首個 GitHub Release 發佈 — **採用（最新穩定版）**
+• **2026-07-16** — **v1.4.0.5-fde-hotfix** — 移動端壓縮預覽佈局修正（Bug I）；首個 GitHub Release 發佈 — **基準穩定版**
 • **2026-07-16** — v1.4.0.6 — 已作廢（部署後失效，全數回滾）
 • **2026-07-16** — v1.4.0.7 — 已作廢（未實施，直接跳過）
 • **2026-07-14** — v1.4.0.5 — 壓縮系統改為佇列式輪詢等 — 採用（已併入最新版）
@@ -63,17 +64,17 @@
 
 步驟 1：傳輸 tar.zst 到目標伺服器
 
-• `scp filebrowser-fde-v1.4.0.5-fde-hotfix.tar.zst user@伺服器:/tmp/`
+• `scp filebrowser-fde-v1.4.1.2-fde.tar.zst user@伺服器:/tmp/`
 
 步驟 2：載入映像
 
-• `docker load -i /tmp/filebrowser-fde-v1.4.0.5-fde-hotfix.tar.zst`
+• `docker load -i /tmp/filebrowser-fde-v1.4.1.2-fde.tar.zst`
 
 步驟 3：建立 `data/config.yaml`（必須，否則無法啟動）
 
 • 內容見 DEPLOY.md 步驟 3
 
-步驟 4：建立 `docker-compose.yaml`，`image` 設為 `filebrowser-fde:v1.4.0.5-fde-hotfix`
+步驟 4：建立 `docker-compose.yaml`，`image` 設為 `filebrowser-fde:v1.4.1.2-fde`
 
 步驟 5：啟動
 
@@ -147,7 +148,18 @@ auth:
 
 以下是本 Fork 相比原版 Quantum v1.4.0-stable 的全部自訂改動。
 
-### v1.4.0.5-fde-hotfix - 移動端預覽佈局修正（最新穩定版）
+### v1.4.1.2-fde - 鍵盤平滑切換圖片（基於 v1.4.0.5-fde-hotfix）
+
+**功能**：看圖時鍵盤翻頁直接複用「點擊圖片中左／中右區域」的雙緩衝平滑過渡路徑（crossfade / fade），不再觸發舊左右方向鍵的全屏變暗與 Loading spinner。
+
+- A / D 鍵切換：`A`／`a` 上一張、`D`／`d` 下一張（大小寫皆可，Ctrl/Meta/Alt 組合鍵不觸發）
+- 左右方向鍵平滑切換：`ArrowLeft`／`ArrowRight` 預設改走平滑過渡路徑；關閉設定即 100% 恢復原本翻頁行為
+- 與點擊完全一致的限制：圖片放大（scale > 1）時四個鍵皆不切換圖片；長按自動重複（event.repeat）只切一張；有彈窗開啟、首尾無相鄰圖片時不切換
+- 兩個獨立設定（預設皆開啟、跨 session 持久化）：`imageAdKeyNav`、`imageArrowKeySmooth`（NonAdminEditable `*bool` 欄位，nil 預設 true）
+- 設定位置：設定 → 個人檔案 → 圖片檢視器選項（Image Viewer Options），i18n 支援 en / zh-cn / zh-tw
+- 最小介入：新增純函數決策模組 `frontend/src/utils/imageKeyNav.js`（附 Vitest 單元測試），不改變過渡引擎、不改變點擊與滑動手勢邏輯
+
+### v1.4.0.5-fde-hotfix - 移動端預覽佈局修正（基準穩定版）
 
 **Bug I - 移動端壓縮預覽佈局**：修正手機豎屏下壓縮預覽 overlay 與項目區塊的排列問題（3 行 CSS）。
 
@@ -263,7 +275,7 @@ auth:
 
 ## 環境資訊
 
-- 目標伺服器：1 vCPU core, 2GB RAM, 2GB ZRAM + 2GB SWAP
+- 目標伺服器：1 vCPU core, 1GB RAM, 1GB ZRAM + 1GB SWAP（採本地建置 tar.zst 交付，遠端零編譯負載）
 - Docker volume 映射：/root/qbb/downloads:/folder（容器內）
 - 反向代理：Nginx Proxy Manager（Docker，跨伺服器）
 

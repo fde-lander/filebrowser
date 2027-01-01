@@ -20,9 +20,10 @@
 
 ## 版本資訊
 
-• 映像版本：**v1.4.0.5-fde-hotfix**
+• 映像版本：**v1.4.1.2-fde**
 • Fork 倉庫：https://github.com/fde-lander/filebrowser.git
-• 基準分支：main（tag v1.4.0.5-fde-hotfix）
+• 開發分支：v1.4.1.2-fde（基於 v1.4.0.5-fde-hotfix 穩定基線開發）
+• 新增功能：圖片檢視器 A/D 鍵與左右方向鍵平滑切換（預設開啟，可獨立關閉恢復舊行為）
 • 已作廢版本：v1.4.0.6、v1.4.0.7、v1.5.6.1-fde（請勿使用，詳見 README）
 
 ---
@@ -49,7 +50,7 @@
 • Docker Engine 20.10 以上
 • Docker Compose v2 以上（指令形式為 `docker compose`，不是舊版 `docker-compose`）
 • 磁碟空間：映像約 87 MB，加上資料目錄至少預留 1 GB
-• 記憶體：執行階段很輕，512 MB 以上即可穩定運作
+• 記憶體：執行階段很輕，512 MB 以上即可穩定運作（1GB RAM + 1GB ZRAM + 1GB SWAP 遠端只需載入映像，禁止在遠端執行 docker build）
 
 ### 需要開放的連接埠
 
@@ -71,7 +72,7 @@
 
 **方式 A：SCP 直接傳輸**
 
-• `scp filebrowser-fde-v1.4.0.5-fde-hotfix.tar.zst user@目標伺服器:/tmp/`
+• `scp filebrowser-fde-v1.4.1.2-fde.tar.zst user@目標伺服器:/tmp/`
 
 **方式 B：先傳到中轉位置再下載**
 
@@ -79,11 +80,15 @@
 
 ### 驗證檔案完整性（推薦）
 
-傳輸完成後，在目標伺服器上驗證 SHA256：
+交付檔會附帶 `.xxh64` 校驗檔（由建置機器使用 `xxhsum -H3` 產生）。
 
-• `sha256sum /tmp/filebrowser-fde-v1.4.0.5-fde-hotfix.tar.zst`
+將 `.tar.zst` 與 `.xxh64` 兩個檔案一起放到目標伺服器的同一目錄（例如 `/tmp`），在校驗檔所在目錄執行：
 
-將輸出與建置機器提供的 SHA256 比對，一致才繼續。
+• `cd /tmp && xxhsum -c filebrowser-fde-v1.4.1.2-fde.tar.zst.xxh64`
+
+預期輸出：`.../filebrowser-fde-v1.4.1.2-fde.tar.zst: OK`（若檔案路徑為絕對路徑而本機位置不同，可用 `xxhsum -H3 /tmp/filebrowser-fde-v1.4.1.2-fde.tar.zst` 手動比對校驗值）。
+
+若目標機器沒有 `xxhsum`，可直接使用第 2 步 `docker load` 後的映像內建版本驗證（版本號與功能正常即代表映像完整可用）。
 
 ---
 
@@ -91,21 +96,21 @@
 
 在目標伺服器上執行：
 
-• `docker load -i /tmp/filebrowser-fde-v1.4.0.5-fde-hotfix.tar.zst`
+• `docker load -i /tmp/filebrowser-fde-v1.4.1.2-fde.tar.zst`
 
-預期輸出類似：`Loaded image: filebrowser-fde:v1.4.0.5-fde-hotfix`
+預期輸出類似：`Loaded image: filebrowser-fde:v1.4.1.2-fde`
 
 ### 驗證映像已載入
 
 • `docker images | grep filebrowser-fde`
 
-預期看到 `filebrowser-fde:v1.4.0.5-fde-hotfix`，大小約 87 MB。
+預期看到 `filebrowser-fde:v1.4.1.2-fde`，大小約 87 MB。
 
 ### 驗證映像內建版本
 
-• `docker run --rm --entrypoint ./filebrowser filebrowser-fde:v1.4.0.5-fde-hotfix version`
+• `docker run --rm --entrypoint ./filebrowser filebrowser-fde:v1.4.1.2-fde version`
 
-預期輸出含 `v1.4.0.5-fde-hotfix`。
+預期輸出含 `v1.4.1.2-fde`。
 
 ---
 
@@ -160,7 +165,7 @@ auth:
 
 services:
   filebrowser:
-    image: filebrowser-fde:v1.4.0.5-fde-hotfix
+    image: filebrowser-fde:v1.4.1.2-fde
     container_name: filebrowser-fde
     environment:
       - TZ=Asia/Taipei
@@ -222,6 +227,10 @@ services:
 3. 右鍵圖片或資料夾，選單出現「壓縮圖片」（需 Admin 權限）
 4. 右鍵壓縮檔，選單出現「解壓到新資料夾」（需 Admin 權限）
 5. 手機豎屏開啟壓縮視窗，預覽區塊排列正常（Bug I 修正項目）
+6. 圖片未放大（1x）時，按 `D`／`d` 平滑切下一張、按 `A`／`a` 平滑切上一張（crossfade 漸變，無全屏變暗或 Loading spinner）
+7. 圖片未放大時，按 `→`／`←` 方向鍵同樣走平滑漸變切換
+8. 放大圖片（scale > 1）時，按 `A`、`D`、`←`、`→` 皆不切換圖片；縮回 1x 後恢復正常
+9. 進入「設定 → 個人檔案 → 圖片檢視器選項」，確認「A / D 鍵切換圖片」與「方向鍵平滑切換圖片」兩個開關預設開啟；關閉任一開關並刷新頁面後確認設定已記憶、對應按鍵恢復原行為
 
 ---
 
@@ -329,10 +338,11 @@ services:
 
 • 建置機器：Linux 6.12.73+deb13-cloud-amd64, 2 核 CPU, 3.8G RAM + 7.8G swap
 • Docker Engine 29.3.0 + Buildx v0.31.1
-• zstd v1.5.7
-• 建置指令：docker build --build-arg="VERSION=v1.4.0.5-fde-hotfix" --build-arg="REVISION=$(git rev-parse --short HEAD)" -t filebrowser-fde:v1.4.0.5-fde-hotfix -f _docker/Dockerfile .
-• 打包指令：docker save filebrowser-fde:v1.4.0.5-fde-hotfix | zstd -5 -o filebrowser-fde-v1.4.0.5-fde-hotfix.tar.zst
+• zstd v1.5.7 + xxhsum 0.8.3（XXH3_64 校驗）
+• 建置指令：docker build --build-arg="VERSION=v1.4.1.2-fde" --build-arg="REVISION=$(git rev-parse --short HEAD)" -t filebrowser-fde:v1.4.1.2-fde -f _docker/Dockerfile .
+• 打包指令：docker save filebrowser-fde:v1.4.1.2-fde | zstd -5 -o filebrowser-fde-v1.4.1.2-fde.tar.zst
+• 校驗指令：xxhsum -H3 filebrowser-fde-v1.4.1.2-fde.tar.zst > filebrowser-fde-v1.4.1.2-fde.tar.zst.xxh64（在 tar.zst 所在目錄以相對檔名執行，方便遠端直接 `xxhsum -c`）
 
 ---
 
-*本文件對應版本：v1.4.0.5-fde-hotfix*
+*本文件對應版本：v1.4.1.2-fde*

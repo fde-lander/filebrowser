@@ -339,7 +339,7 @@ services:
 • 建置機器：Linux 6.12.73+deb13-cloud-amd64, 2 核 CPU, 3.8G RAM + 7.8G swap
 • Docker Engine 29.3.0 + Buildx v0.31.1
 • zstd v1.5.7 + xxhsum 0.8.3（XXH3_64 校驗）
-• 建置指令：docker build --build-arg="VERSION=v1.4.1.2-fde" --build-arg="REVISION=$(git rev-parse --short HEAD)" -t filebrowser-fde:v1.4.1.2-fde -f _docker/Dockerfile .
+• 建置指令：docker build --build-arg="VERSION=v1.4.1.2-fde" --build-arg="REVISION=$(git rev-parse --short HEAD)" -t filebrowser-fde:v1.4.1.2-fde -f _docker/Dockerfile .（前端建置階段已固定使用 npm 11.11.0 + package-lock.json `npm ci`，避免上游 `node:jod-slim` 內 npm 10.9.9 的 Arborist peer-dependency `edgesOut` 崩潰問題）
 • 打包指令：docker save filebrowser-fde:v1.4.1.2-fde | zstd -5 -o filebrowser-fde-v1.4.1.2-fde.tar.zst
 • 校驗指令：xxhsum -H3 filebrowser-fde-v1.4.1.2-fde.tar.zst > filebrowser-fde-v1.4.1.2-fde.tar.zst.xxh64（在 tar.zst 所在目錄以相對檔名執行，方便遠端直接 `xxhsum -c`）
 

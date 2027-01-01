@@ -49,6 +49,7 @@ import { globalVars } from "@/utils/constants";
 import { getBestCachedImage } from "@/utils/imageCache";
 import { isRawImageMimeType } from "@/utils/mimetype";
 import throttle from "@/utils/throttle";
+import { isSettingEnabled, resolveImageKeyNavAction } from "@/utils/imageKeyNav";
 
 // Transition registry (extensible - new transitions can be registered at runtime)
 const transitionRegistry = {
@@ -243,6 +244,12 @@ export default {
     imageTapNavEnabled() {
       return state.user?.imageTapNav !== false; // default true
     },
+    adKeyNavEnabled() {
+      return isSettingEnabled(state.user?.imageAdKeyNav);
+    },
+    arrowKeySmoothEnabled() {
+      return isSettingEnabled(state.user?.imageArrowKeySmooth);
+    },
     transitionType() {
       return state.user?.imageTransition || 'crossfade'; // default crossfade
     },
@@ -279,6 +286,7 @@ export default {
     }
 
     window.addEventListener("resize", this.onResize);
+    window.addEventListener("keydown", this.handleSmoothKeyNav);
   },
   beforeUnmount() {
     // Clear any pending timeout
@@ -299,6 +307,7 @@ export default {
     this.teardownEdgeMouseListeners();
     mutations.setNavigationGestureHint({});
     window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("keydown", this.handleSmoothKeyNav);
     document.removeEventListener("mouseup", this.onMouseUp);
   },
   methods: {
@@ -550,6 +559,33 @@ export default {
         fromRef.style.display = 'none';
         fromRef.style.opacity = '1';
         finishTransition();
+      }
+    },
+    handleSmoothKeyNav(event) {
+      const target = event.target;
+      const action = resolveImageKeyNavAction(
+        {
+          key: event.key,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          altKey: event.altKey,
+          repeat: event.repeat,
+          targetTag: target?.tagName ? target.tagName.toLowerCase() : "",
+          isContentEditable: !!target?.isContentEditable,
+        },
+        {
+          adKeyEnabled: this.adKeyNavEnabled,
+          arrowKeyEnabled: this.arrowKeySmoothEnabled,
+          previewType: getters.previewType(),
+          scale: this.scale,
+          hasPrompt: state.prompts.length > 0 || getters.currentPrompt() !== null,
+          hasPrevious: this.hasImagePrevious,
+          hasNext: this.hasImageNext,
+        }
+      );
+      if (action === 'previous' || action === 'next') {
+        event.preventDefault();
+        this.$emit(action === 'previous' ? 'navigate-previous' : 'navigate-next');
       }
     },
     handleImageClick(event) {

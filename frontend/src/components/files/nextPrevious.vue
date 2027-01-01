@@ -584,6 +584,16 @@ export default {
 
       const { key } = event;
 
+      // Yield smooth ArrowLeft/ArrowRight on image previews to ExtendedImage's keyboard handler.
+      // Do not fall through to legacy prev()/next() when zoomed or at boundaries — ExtendedImage decides.
+      if (
+        (key === "ArrowLeft" || key === "ArrowRight") &&
+        getters.previewType() === "image" &&
+        state.user?.imageArrowKeySmooth !== false
+      ) {
+        return;
+      }
+
       switch (key) {
         case "ArrowRight":
           if (this.hasNext) {

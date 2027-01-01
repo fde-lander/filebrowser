@@ -202,6 +202,12 @@
             <ToggleSwitch class="item" v-model="localuser.imageTapNav" @change="updateSettings"
               :name="$t('profileSettings.imageTapNav')"
               :description="$t('profileSettings.imageTapNavDescription')" />
+            <ToggleSwitch class="item" v-model="localuser.imageAdKeyNav" @change="updateSettings"
+              :name="$t('profileSettings.imageAdKeyNav')"
+              :description="$t('profileSettings.imageAdKeyNavDescription')" />
+            <ToggleSwitch class="item" v-model="localuser.imageArrowKeySmooth" @change="updateSettings"
+              :name="$t('profileSettings.imageArrowKeySmooth')"
+              :description="$t('profileSettings.imageArrowKeySmoothDescription')" />
             <ToggleSwitch class="item" v-model="localuser.persistentNavButtons" @change="updateSettings"
               :name="$t('profileSettings.persistentNavButtons')"
               :description="$t('profileSettings.persistentNavButtonsDescription')" />
@@ -365,6 +371,12 @@ export default {
     if (typeof this.localuser.imageTapNav !== 'boolean') {
       this.localuser.imageTapNav = true;
     }
+    if (typeof this.localuser.imageAdKeyNav !== 'boolean') {
+      this.localuser.imageAdKeyNav = true;
+    }
+    if (typeof this.localuser.imageArrowKeySmooth !== 'boolean') {
+      this.localuser.imageArrowKeySmooth = true;
+    }
   },
   methods: {
     showTooltip(event, text) {
@@ -464,6 +476,8 @@ export default {
           "imagePreload",
           "imageTransition",
           "imageTapNav",
+          "imageAdKeyNav",
+          "imageArrowKeySmooth",
           "persistentNavButtons",
           "navButtonOpacity",
         ]);

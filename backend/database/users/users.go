@@ -128,54 +128,56 @@ type SourceScope struct {
 
 // json tags must match variable name with smaller case first letter
 type NonAdminEditable struct {
-	EditorQuickSave            bool                 `json:"editorQuickSave"`         // show quick save button in editor
-	HideSidebarFileActions     bool                 `json:"hideSidebarFileActions"`  // hide the file actions in the sidebar
-	DisableQuickToggles        bool                 `json:"disableQuickToggles"`     // disable the quick toggles in the sidebar
-	DisableSearchOptions       bool                 `json:"disableSearchOptions"`    // disable the search options in the search bar
-	DeleteWithoutConfirming    bool                 `json:"deleteWithoutConfirming"` // delete files without confirmation
-	Preview                    Preview              `json:"preview"`
-	StickySidebar              bool                 `json:"stickySidebar"` // keep sidebar open when navigating
-	DarkMode                   bool                 `json:"darkMode"`      // should dark mode be enabled
-	Password                   string               `json:"password,omitempty"`
-	Locale                     string               `json:"locale"`      // language to use: eg. de, en, or fr
-	ViewMode                   string               `json:"viewMode"`    // view mode to use: eg. normal, list, grid, or compact
-	SingleClick                bool                 `json:"singleClick"` // open directory on single click, also enables middle click to open in new tab
-	Sorting                    Sorting              `json:"sorting"`
-	ShowHidden                 bool                 `json:"showHidden"`                 // show hidden files in the UI. On windows this includes files starting with a dot and windows hidden files
-	HideFileExt                string               `json:"hideFileExt"`                // space separated list of file extensions to hide in UI and API
-	DateFormat                 bool                 `json:"dateFormat"`                 // when false, the date is relative, when true, the date is an exact timestamp
-	GallerySize                int                  `json:"gallerySize"`                // 0-9 - the size of the gallery thumbnails
-	ThemeColor                 string               `json:"themeColor"`                 // theme color to use: eg. #ff0000, or var(--red), var(--purple), etc
-	QuickDownload              bool                 `json:"quickDownload"`              // show icon to download in one click
-	DisableUpdateNotifications bool                 `json:"disableUpdateNotifications"` // disable update notifications
-	FileLoading                FileLoading          `json:"fileLoading"`                // upload and download settings
-	DisableOfficePreviewExt    string               `json:"disableOfficePreviewExt"`    // deprecated
-	DisableOnlyOfficeExt       string               `json:"disableOnlyOfficeExt"`       // deprecated
-	DisablePreviewExt          string               `json:"disablePreviewExt"`          // space separated list of file extensions to disable preview for
-	DisableViewingExt          string               `json:"disableViewingExt"`          // space separated list of file extensions to disable viewing for
-	CustomTheme                string               `json:"customTheme"`                // Name of theme to use chosen from custom themes config.
-	ShowSelectMultiple         bool                 `json:"showSelectMultiple"`         // show select multiple files on desktop
-	ShowCopyPath               bool                 `json:"showCopyPath"`               // show copy path action in the context menu
-	ShowToolsInSidebar         bool                 `json:"showToolsInSidebar"`         // when false, sidebar hides links with category "tool" (default: true)
-	DebugOffice                bool                 `json:"debugOffice"`                // debug onlyoffice editor
-	OtpEnabled                 bool                 `json:"otpEnabled"`                 // allow non-admin users to disable their own OTP
-	SidebarLinks               []SidebarLink        `json:"sidebarLinks"`               // customizable sidebar links
-	HideFilesInTree            bool                 `json:"hideFilesInTree"`            // hide files in the sidebar tree navigation, when true, will show only directories.
-	DeleteAfterArchive         bool                 `json:"deleteAfterArchive"`         // delete source files after successful creation/extraction of archives
+	EditorQuickSave            bool          `json:"editorQuickSave"`         // show quick save button in editor
+	HideSidebarFileActions     bool          `json:"hideSidebarFileActions"`  // hide the file actions in the sidebar
+	DisableQuickToggles        bool          `json:"disableQuickToggles"`     // disable the quick toggles in the sidebar
+	DisableSearchOptions       bool          `json:"disableSearchOptions"`    // disable the search options in the search bar
+	DeleteWithoutConfirming    bool          `json:"deleteWithoutConfirming"` // delete files without confirmation
+	Preview                    Preview       `json:"preview"`
+	StickySidebar              bool          `json:"stickySidebar"` // keep sidebar open when navigating
+	DarkMode                   bool          `json:"darkMode"`      // should dark mode be enabled
+	Password                   string        `json:"password,omitempty"`
+	Locale                     string        `json:"locale"`      // language to use: eg. de, en, or fr
+	ViewMode                   string        `json:"viewMode"`    // view mode to use: eg. normal, list, grid, or compact
+	SingleClick                bool          `json:"singleClick"` // open directory on single click, also enables middle click to open in new tab
+	Sorting                    Sorting       `json:"sorting"`
+	ShowHidden                 bool          `json:"showHidden"`                 // show hidden files in the UI. On windows this includes files starting with a dot and windows hidden files
+	HideFileExt                string        `json:"hideFileExt"`                // space separated list of file extensions to hide in UI and API
+	DateFormat                 bool          `json:"dateFormat"`                 // when false, the date is relative, when true, the date is an exact timestamp
+	GallerySize                int           `json:"gallerySize"`                // 0-9 - the size of the gallery thumbnails
+	ThemeColor                 string        `json:"themeColor"`                 // theme color to use: eg. #ff0000, or var(--red), var(--purple), etc
+	QuickDownload              bool          `json:"quickDownload"`              // show icon to download in one click
+	DisableUpdateNotifications bool          `json:"disableUpdateNotifications"` // disable update notifications
+	FileLoading                FileLoading   `json:"fileLoading"`                // upload and download settings
+	DisableOfficePreviewExt    string        `json:"disableOfficePreviewExt"`    // deprecated
+	DisableOnlyOfficeExt       string        `json:"disableOnlyOfficeExt"`       // deprecated
+	DisablePreviewExt          string        `json:"disablePreviewExt"`          // space separated list of file extensions to disable preview for
+	DisableViewingExt          string        `json:"disableViewingExt"`          // space separated list of file extensions to disable viewing for
+	CustomTheme                string        `json:"customTheme"`                // Name of theme to use chosen from custom themes config.
+	ShowSelectMultiple         bool          `json:"showSelectMultiple"`         // show select multiple files on desktop
+	ShowCopyPath               bool          `json:"showCopyPath"`               // show copy path action in the context menu
+	ShowToolsInSidebar         bool          `json:"showToolsInSidebar"`         // when false, sidebar hides links with category "tool" (default: true)
+	DebugOffice                bool          `json:"debugOffice"`                // debug onlyoffice editor
+	OtpEnabled                 bool          `json:"otpEnabled"`                 // allow non-admin users to disable their own OTP
+	SidebarLinks               []SidebarLink `json:"sidebarLinks"`               // customizable sidebar links
+	HideFilesInTree            bool          `json:"hideFilesInTree"`            // hide files in the sidebar tree navigation, when true, will show only directories.
+	DeleteAfterArchive         bool          `json:"deleteAfterArchive"`         // delete source files after successful creation/extraction of archives
 	// Image viewer settings
-	ImagePreload               bool                 `json:"imagePreload"`               // background preload next/prev images
-	ImageTransition            string               `json:"imageTransition"`            // crossfade, fade_to_black, instant
-	ImageTapNav                bool                 `json:"imageTapNav"`                // tap image left/right to navigate
-	PersistentNavButtons       bool                 `json:"persistentNavButtons"`       // mobile: keep nav buttons visible
-	NavButtonOpacity           float64              `json:"navButtonOpacity"`           // nav button opacity 0.0-1.0
+	ImagePreload         bool    `json:"imagePreload"`                  // background preload next/prev images
+	ImageTransition      string  `json:"imageTransition"`               // crossfade, fade_to_black, instant
+	ImageTapNav          bool    `json:"imageTapNav"`                   // tap image left/right to navigate
+	ImageAdKeyNav        *bool   `json:"imageAdKeyNav,omitempty"`       // A/D keys smooth image navigation (nil = default true)
+	ImageArrowKeySmooth  *bool   `json:"imageArrowKeySmooth,omitempty"` // ArrowLeft/Right smooth image transition (nil = default true)
+	PersistentNavButtons bool    `json:"persistentNavButtons"`          // mobile: keep nav buttons visible
+	NavButtonOpacity     float64 `json:"navButtonOpacity"`              // nav button opacity 0.0-1.0
 	// Image compression settings
-	CompressLevel              string               `json:"compressLevel"`              // low, medium, high
-	CompressQuality            int                  `json:"compressQuality"`            // last used quality value
-	CompressBackup             bool                 `json:"compressBackup"`             // ZSTD backup before compression
-	PreferEditorForMarkdown    bool                 `json:"preferEditorForMarkdown"`    // prefer editor first for markdown files instead of the Markdown Viewer
-	ShowFirstLogin             bool                 `json:"showFirstLogin"`
-	PasskeyCredentials         []WebAuthnCredential `json:"passkeyCredentials,omitempty"`
-	PinnedItems                PinnedItems          `json:"pinnedItems,omitempty"`
+	CompressLevel           string               `json:"compressLevel"`           // low, medium, high
+	CompressQuality         int                  `json:"compressQuality"`         // last used quality value
+	CompressBackup          bool                 `json:"compressBackup"`          // ZSTD backup before compression
+	PreferEditorForMarkdown bool                 `json:"preferEditorForMarkdown"` // prefer editor first for markdown files instead of the Markdown Viewer
+	ShowFirstLogin          bool                 `json:"showFirstLogin"`
+	PasskeyCredentials      []WebAuthnCredential `json:"passkeyCredentials,omitempty"`
+	PinnedItems             PinnedItems          `json:"pinnedItems,omitempty"`
 }
 
 type FileLoading struct {
